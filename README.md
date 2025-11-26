@@ -1,13 +1,11 @@
 # escrow-dapp
 
-This is a Next.js app containing:
+An end-to-end escrow marketplace template:
 
-- Tailwind and Shadcn UI for styling
-- [Gill](https://gill.site/) Solana SDK
-- Shadcn [Wallet UI](https://registry.wallet-ui.dev) components
-- A basic Greeter Solana program written in Anchor
-- [codama](https://github.com/codama-idl/codama) to generate a JS sdk for the program
-- UI components for interacting with the program
+- **Anchor 0.32 program** locking Token A in a PDA-owned vault with instructions to `make`, `take`, `refund`, and `view_offer`. Every escrow account records maker, mint pair, ask amounts, and emits `OfferPublished`/`OfferViewed` events.
+- **Front-end marketplace** built with Next.js 15, Tailwind, and shadcn/ui that lets any connected wallet create offers, fulfill them, or log a view. Data is sourced directly from on-chain escrow accounts through Codama-generated clients.
+- **Wallet-ready UX** powered by Wallet UI + Gill so mobile adapters, React Query, and RPC batching all work out of the box.
+- **Codama generated SDK** (`anchor/src/client/js`) provides type-safe TS helpers for every instruction/account/event so both UI and tests stay in sync with the program.
 
 ## Getting Started
 
@@ -24,6 +22,16 @@ npx create-solana-dapp@latest -t gh:solana-foundation/templates/gill/escrow-dapp
 ```shell
 npm install
 ```
+
+### Project Layout Highlights
+
+| Path | Description |
+| ---- | ----------- |
+| `anchor/programs/escrowdapp` | Anchor program with instructions in `src/instructions/{make,take,refund,view}.rs` and shared state/events. |
+| `anchor/target/idl/escrowdapp.json` | Generated IDL—update it by running `npm run anchor-build`. |
+| `anchor/src/client/js` | Codama-generated JS SDK for the program (imported via `@project/anchor`). |
+| `src/features/escrowdapp` | Front-end feature module containing hooks (`data-access/`) and UI for creating/taking/viewing offers. |
+| `src/components/solana` | Hooks for Wallet UI + Gill clients used across the app. |
 
 ## Apps
 
@@ -69,6 +77,8 @@ npm run anchor-test
 ```shell
 npm run anchor deploy --provider.cluster devnet
 ```
+
+> **Note:** The current program uses `init_if_needed` ATAs; make sure your CLI/toolchain is Solana 2.x + Anchor 0.32 so the build links against the correct SDK. Set `[toolchain]` versions in `Anchor.toml` to enforce this.
 
 ### web
 
